@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadPulse Admin Console Pro — Aura Farming & Neon Dark UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#06b6d4",
+            "primary-container": "#2563eb",
+            secondary: "#8b5cf6",
+            background: "#07090e",
+            card: "#0b0f19",
+            border: "rgba(6, 182, 212, 0.25)"
+          },
+          fontFamily: {
+            headline: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+            body: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["Fira Code", "monospace"]
+          },
+          boxShadow: {
+            soft: "0 10px 30px -10px rgba(6, 182, 212, 0.3)",
+            card: "0 15px 40px -15px rgba(0, 0, 0, 0.7), 0 0 20px rgba(6, 182, 212, 0.1)",
+            neon: "0 0 30px rgba(6, 182, 212, 0.4)"
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 0.8s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
+  <!-- Glowing Background Orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-[20%] -left-[10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-cyan-600/15 to-blue-600/5 blur-[120px]"></div>
+    <div class="absolute top-[40%] -right-[15%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-br from-purple-600/15 to-pink-600/5 blur-[130px]"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#07090e]/85 backdrop-blur-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 text-slate-950 font-extrabold flex items-center justify-center shadow-neon">LP</div>
+      <div>
+        <h1 class="font-headline text-lg font-extrabold bg-gradient-to-r from-cyan-400 via-blue-300 to-purple-400 bg-clip-text text-transparent">LeadPulse Admin Console</h1>
+        <p class="text-[10px] text-cyan-400/80 font-mono">Proxy &amp; Run Telemetry Control</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="storageBadge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.15)]">Checking database...</span>
+      <span id="adminStatus" class="text-xs text-slate-400 font-mono">Not logged in</span>
+      <button id="adminLogoutBtn" type="button" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all cursor-pointer">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="relative z-10 w-full px-6 py-6 space-y-6">
+    <!-- Admin Login / First-Run Setup -->
+    <section id="adminLoginCard" class="max-w-md mx-auto aura-glass rounded-3xl p-6 shadow-2xl border border-cyan-500/40 animate-spring-in">
+      <h2 id="adminAuthTitle" class="font-headline text-lg font-bold text-cyan-200">Admin Sign In</h2>
+      <p id="adminAuthSubtitle" class="text-xs text-slate-400 mt-1 mb-4">Restricted control panel. Oversee proxy rotation, block events, user approvals, and jobs.</p>
+      <form id="adminLoginForm" class="space-y-4" novalidate>
+        <div id="adminUserField">
+          <label for="adminUser" class="block text-xs font-bold text-cyan-300 mb-1.5">Admin Email</label>
+          <input id="adminUser" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin@example.com" required
+                 class="w-full rounded-xl border border-cyan-500/30 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition" />
+        </div>
+        <div>
+          <label id="adminPassLabel" for="adminPass" class="block text-xs font-bold text-cyan-300 mb-1.5">Password</label>
+          <input id="adminPass" type="password" autocomplete="current-password" placeholder="Admin password" required
+                 class="w-full rounded-xl border border-cyan-500/30 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition" />
+        </div>
+        <button id="adminLoginBtn" type="submit" class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm py-3.5 shadow-neon transition cursor-pointer flex items-center justify-center gap-2">
+          <svg id="adminLoginSpinner" class="hidden spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>
+          <span id="adminLoginLabel">Sign In</span>
+        </button>
+        <p id="adminLoginMsg" class="hidden rounded-xl bg-rose-950/80 border border-rose-500/40 px-3.5 py-2.5 text-xs font-medium text-rose-200" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="adminDashboard" class="hidden space-y-6">
+      <div id="adminActionBanner" class="hidden rounded-xl border px-4 py-2.5 text-xs font-bold bg-cyan-950/80 border-cyan-500/40 text-cyan-200"></div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase text-cyan-400">Total Users</p>
+          <p id="userCount" class="font-headline text-3xl font-extrabold text-cyan-200 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase text-emerald-400">Approved</p>
+          <p id="approvedCount" class="font-headline text-3xl font-extrabold text-emerald-300 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase text-amber-400">Pending</p>
+          <p id="pendingCount" class="font-headline text-3xl font-extrabold text-amber-300 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase text-blue-400">Total Jobs</p>
+          <p id="jobCount" class="font-headline text-3xl font-extrabold text-blue-300 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase text-purple-400">Total Leads</p>
+          <p id="leadCount" class="font-headline text-3xl font-extrabold text-purple-300 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="aura-glass rounded-3xl p-5 space-y-3">
+        <h3 class="font-headline text-sm font-bold text-cyan-200">Pending Approvals</h3>
+        <div id="pendingUsers" class="space-y-2 text-sm"></div>
+      </div>
+
+      <div class="aura-glass rounded-3xl p-5 space-y-3">
+        <h3 class="font-headline text-sm font-bold text-cyan-200">User Management</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-950 text-cyan-300 font-mono text-[11px] uppercase tracking-wider border-b border-cyan-500/20">
+              <tr>
+                <th class="text-left px-3.5 py-2.5">ID</th>
+                <th class="text-left px-3.5 py-2.5">Name</th>
+                <th class="text-left px-3.5 py-2.5">Email</th>
+                <th class="text-left px-3.5 py-2.5">Status</th>
+                <th class="text-left px-3.5 py-2.5">Daily Limit</th>
+                <th class="text-left px-3.5 py-2.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersTable" class="divide-y divide-cyan-500/10"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="aura-glass rounded-3xl p-5 space-y-3">
+        <h3 class="font-headline text-sm font-bold text-cyan-200">Jobs &amp; Proxy Telemetry Feed</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-950 text-cyan-300 font-mono text-[11px] uppercase tracking-wider border-b border-cyan-500/20">
+              <tr>
+                <th class="text-left px-3.5 py-2.5">User</th>
+                <th class="text-left px-3.5 py-2.5">Job ID</th>
+                <th class="text-left px-3.5 py-2.5">Prompt</th>
+                <th class="text-left px-3.5 py-2.5">Status</th>
+                <th class="text-left px-3.5 py-2.5">Leads</th>
+                <th class="text-left px-3.5 py-2.5">Proxies (Used / Blocked)</th>
+                <th class="text-left px-3.5 py-2.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTable" class="divide-y divide-cyan-500/10"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="jobProxyCard" class="aura-glass rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-headline text-sm font-bold text-cyan-200">Run Proxy Audit (Per-Job Used &amp; Blocked Proxies)</h3>
+            <p class="text-[11px] text-slate-400">Click "Proxies" on any job above to view exact Webshare proxy IPs used and blocked status.</p>
+          </div>
+          <span id="jobProxySummary" class="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/30">No job selected</span>
+        </div>
+        <div class="overflow-x-auto max-h-[300px] overflow-y-auto border border-cyan-500/20 rounded-2xl bg-slate-950/80">
+          <table class="w-full text-xs font-mono">
+            <thead class="bg-slate-950 text-cyan-300 sticky top-0 border-b border-cyan-500/20">
+              <tr>
+                <th class="text-left px-3.5 py-2.5">Proxy / IP</th>
+                <th class="text-left px-3.5 py-2.5">Mode</th>
+                <th class="text-left px-3.5 py-2.5">Requests</th>
+                <th class="text-left px-3.5 py-2.5">OK / Fail</th>
+                <th class="text-left px-3.5 py-2.5">Run Status</th>
+                <th class="text-left px-3.5 py-2.5">Block Reason</th>
+                <th class="text-left px-3.5 py-2.5">Last Used</th>
+              </tr>
+            </thead>
+            <tbody id="jobProxiesTable" class="divide-y divide-cyan-500/10">
+              <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Select a job above to view proxy telemetry</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

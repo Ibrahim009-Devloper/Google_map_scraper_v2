@@ -1,0 +1,6 @@
+{
+  "name": "LeadPulse Harvester",
+  "description": "AI-powered Google Maps lead generation dashboard with live SSE streaming, website deep scraping, admin console, and CSV/JSON/XLSX exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

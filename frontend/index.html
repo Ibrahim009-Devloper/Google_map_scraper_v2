@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadPulse Harvester Pro — Aura Farming & Neon SaaS Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#06b6d4",
+            "primary-container": "#2563eb",
+            "on-primary": "#ffffff",
+            secondary: "#8b5cf6",
+            accent: "#f97316",
+            background: "#07090e",
+            foreground: "#f1f5f9",
+            card: "#0b0f19",
+            muted: "#1e293b",
+            "muted-foreground": "#94a3b8",
+            border: "rgba(6, 182, 212, 0.25)",
+            destructive: "#ef4444"
+          },
+          fontFamily: {
+            headline: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+            body: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+            label: ["Plus Jakarta Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["Fira Code", "ui-monospace", "monospace"]
+          },
+          boxShadow: {
+            soft: "0 10px 30px -10px rgba(6, 182, 212, 0.3)",
+            card: "0 15px 40px -15px rgba(0, 0, 0, 0.7), 0 0 20px rgba(6, 182, 212, 0.1)",
+            neon: "0 0 30px rgba(6, 182, 212, 0.4)"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px) scale(0.98);} to { opacity: 1; transform: translateY(0) scale(1);} }
+    .animate-fade-in { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    textarea:focus { box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.4), 0 0 25px rgba(6, 182, 212, 0.2); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 0.8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 selection:bg-cyan-500 selection:text-slate-950">
+  <!-- Glowing Background Orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-[20%] -left-[10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-cyan-600/15 to-blue-600/5 blur-[120px]"></div>
+    <div class="absolute top-[40%] -right-[15%] w-[45vw] h-[45vw] rounded-full bg-gradient-to-br from-purple-600/15 to-pink-600/5 blur-[130px]"></div>
+    <div class="absolute -bottom-[20%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-blue-600/15 to-cyan-500/10 blur-[140px]"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#07090e]/85 backdrop-blur-2xl">
+    <div class="w-full px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 text-white flex items-center justify-center shadow-neon font-headline font-extrabold text-lg animate-neon-pulse">
+          LP
+        </div>
+        <div>
+          <h1 class="font-headline text-xl font-extrabold bg-gradient-to-r from-cyan-400 via-blue-300 to-purple-400 bg-clip-text text-transparent">LeadPulse Harvester Pro</h1>
+          <p class="text-xs text-cyan-400/80 font-mono tracking-wide">Aura Farming Edition • v3.8</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+        <span id="healthBadge" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.15)]">System Normal</span>
+        <span id="quotaBadge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30 shadow-[0_0_15px_rgba(147,51,234,0.15)]">200 free leads</span>
+        <div id="authControls" class="flex items-center gap-2">
+          <button id="signInBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-cyan-300 bg-slate-900/80 border border-cyan-500/30 hover:bg-cyan-500/20 hover:border-cyan-400 transition-all duration-200 cursor-pointer shadow-sm">Sign In</button>
+          <button id="signUpBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-neon transition-all duration-200 cursor-pointer">Create Account</button>
+          <div id="userChip" class="hidden items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/30">
+            <span id="userAvatar" class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 text-slate-950 text-xs font-extrabold flex items-center justify-center">U</span>
+            <span class="leading-tight max-w-[160px]">
+              <span id="userName" class="block text-xs font-bold text-slate-200 truncate">User</span>
+              <span id="userEmail" class="block text-[10px] text-cyan-400/80 truncate">user@example.com</span>
+            </span>
+          </div>
+          <button id="logoutBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 transition-all duration-200 cursor-pointer">Sign Out</button>
+        </div>
+      </div>
+    </div>
+    <div id="authBanner" class="hidden w-full px-4 sm:px-6 py-2 text-xs font-bold bg-gradient-to-r from-cyan-950/80 via-blue-950/80 to-purple-950/80 border-t border-cyan-500/20 text-cyan-200"></div>
+  </header>
+
+  <main class="relative z-10 w-full px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Config Panel -->
+    <section class="lg:col-span-4 space-y-4">
+      <div class="aura-glass rounded-3xl p-5 sm:p-6 space-y-5 animate-spring-in neon-glow-card">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="font-headline text-lg font-bold text-cyan-200 flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Describe Your Lead Search
+            </h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">AI NLP Planner</span>
+          </div>
+          <p id="promptHint" class="text-xs text-slate-400 mb-3 leading-relaxed">Type naturally with exact intent. E.g. <span class="text-cyan-300 font-medium">"5 rating business in London"</span> or <span class="text-purple-300 font-medium">"Roofing contractors under 3.8 stars with email"</span></p>
+          <textarea id="promptInput" rows="5" class="w-full rounded-2xl border border-cyan-500/30 bg-slate-950/80 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 transition-all shadow-inner" placeholder="E.g. Digital marketing agencies in New York with poor ratings and email..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400/90 mb-1.5">Target Leads</label>
+            <input id="targetInput" type="number" min="1" value="50" class="w-full rounded-xl border border-cyan-500/30 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-cyan-400/90 mb-1.5">Provider</label>
+            <select id="providerSelect" class="w-full rounded-xl border border-cyan-500/30 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-400">
+              <option value="">Auto</option>
+              <option value="gemini">Gemini</option>
+              <option value="groq">Groq</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between rounded-xl border border-cyan-500/20 bg-slate-950/60 px-3.5 py-2.5 hover:border-cyan-500/40 transition-colors">
+            <div>
+              <p class="text-xs font-bold text-slate-200">Website Deep Scraping</p>
+              <p class="text-[11px] text-slate-400">Emails, socials, CMS detection</p>
+            </div>
+            <input id="scrapeToggle" type="checkbox" checked class="w-5 h-5 accent-cyan-500 rounded cursor-pointer" />
+          </div>
+
+          <div class="flex items-center justify-between rounded-xl border border-cyan-500/20 bg-slate-950/60 px-3.5 py-2.5 hover:border-cyan-500/40 transition-colors">
+            <div>
+              <p class="text-xs font-bold text-slate-200">Must Have Email</p>
+              <p class="text-[11px] text-slate-400">Only leads with verified email</p>
+            </div>
+            <input id="mustEmailToggle" type="checkbox" class="w-5 h-5 accent-cyan-500 rounded cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button id="startBtn" class="rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 text-slate-950 font-extrabold text-sm py-3.5 shadow-neon hover:shadow-[0_0_35px_rgba(6,182,212,0.6)] hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer">Start Scraping</button>
+          <button id="stopBtn" class="rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-extrabold text-sm py-3.5 shadow-soft hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" disabled>Stop</button>
+        </div>
+        <p id="guestAccessNote" class="text-center text-xs leading-relaxed text-slate-400">
+          <span class="font-bold text-cyan-300">No sign-in required</span> for first 200 free leads.
+        </p>
+
+        <div class="rounded-2xl bg-slate-950/90 border border-cyan-500/30 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">Live Status</span>
+            <span id="statusText" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Idle</span>
+          </div>
+          <p id="currentArea" class="text-xs text-slate-300 truncate font-mono">No active job</p>
+          <p id="activePlanSummary" class="hidden text-[11px] text-cyan-300/90 leading-snug font-mono bg-cyan-950/40 p-2 rounded-xl border border-cyan-500/20"></p>
+          <div class="mt-2 h-2.5 rounded-full bg-slate-900 overflow-hidden border border-cyan-500/20">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 w-0 transition-all duration-300 shadow-[0_0_15px_rgba(6,182,212,0.5)]"></div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-400 font-mono">
+            <span>Collected: <strong id="leadsCount" class="text-cyan-300">0</strong></span>
+            <span>Target: <strong id="targetCount" class="text-purple-300">50</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="aura-glass rounded-3xl p-5 space-y-3">
+        <h2 class="font-headline text-sm font-bold text-cyan-200">Export & Downloads</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-format="csv" class="downloadBtn rounded-xl border border-cyan-500/30 bg-slate-950/80 py-2.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 transition-all cursor-pointer">CSV</button>
+          <button data-format="json" class="downloadBtn rounded-xl border border-cyan-500/30 bg-slate-950/80 py-2.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 transition-all cursor-pointer">JSON</button>
+          <button data-format="xlsx" class="downloadBtn rounded-xl border border-cyan-500/30 bg-slate-950/80 py-2.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 transition-all cursor-pointer">XLSX</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leads Panel -->
+    <section class="lg:col-span-8 space-y-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase tracking-wider text-cyan-400/80">Total Leads</p>
+          <p id="kpiLeads" class="font-headline text-3xl font-extrabold text-cyan-200 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase tracking-wider text-cyan-400/80">With Email</p>
+          <p id="kpiEmails" class="font-headline text-3xl font-extrabold text-emerald-300 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase tracking-wider text-cyan-400/80">Websites</p>
+          <p id="kpiWebsites" class="font-headline text-3xl font-extrabold text-blue-300 mt-1">0</p>
+        </div>
+        <div class="aura-glass rounded-2xl p-4">
+          <p class="text-xs font-mono uppercase tracking-wider text-cyan-400/80">System Status</p>
+          <p id="kpiStatus" class="font-headline text-2xl font-extrabold text-purple-300 mt-1 truncate">Idle</p>
+        </div>
+      </div>
+
+      <div class="aura-glass rounded-3xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-cyan-500/20 flex items-center justify-between">
+          <h2 class="font-headline text-lg font-bold text-cyan-200 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+            Live Leads Feed
+          </h2>
+          <span id="feedCount" class="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/30">0 leads</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-950/90 text-cyan-300 font-mono text-[11px] uppercase tracking-wider border-b border-cyan-500/20">
+              <tr>
+                <th class="text-left px-4 py-3 font-bold">Business</th>
+                <th class="text-left px-4 py-3 font-bold">Category</th>
+                <th class="text-left px-4 py-3 font-bold">Phone</th>
+                <th class="text-left px-4 py-3 font-bold">Address</th>
+                <th class="text-left px-4 py-3 font-bold">Website</th>
+                <th class="text-left px-4 py-3 font-bold">Emails</th>
+                <th class="text-left px-4 py-3 font-bold">Rating</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody" class="divide-y divide-cyan-500/10"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="px-6 py-16 text-center text-slate-400 text-sm">No leads collected yet. Type your search prompt above and click Start Scraping.</div>
+        <div id="pagination" class="px-6 py-4 border-t border-cyan-500/20 flex items-center justify-between text-xs font-mono">
+          <span id="pageInfo" class="text-slate-400">Page 1</span>
+          <div class="flex gap-2">
+            <button id="prevPage" class="px-3.5 py-1.5 rounded-xl border border-cyan-500/30 bg-slate-950 text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all">Prev</button>
+            <button id="nextPage" class="px-3.5 py-1.5 rounded-xl border border-cyan-500/30 bg-slate-950 text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+    <div class="w-full max-w-md aura-glass rounded-3xl shadow-2xl overflow-hidden animate-spring-in border border-cyan-500/40">
+      <div class="px-6 pt-6 pb-4 border-b border-cyan-500/20 flex items-start justify-between gap-4 bg-slate-950/50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-slate-950 font-extrabold flex items-center justify-center shadow-neon">LP</div>
+          <div>
+            <h2 id="loginTitle" class="text-lg font-bold text-cyan-200">Welcome Back</h2>
+            <p id="loginSubtitle" class="text-xs text-slate-400 mt-0.5">Sign in to your LeadPulse Harvester account</p>
+          </div>
+        </div>
+        <button id="loginCloseBtn" type="button" aria-label="Close dialog" class="w-9 h-9 shrink-0 rounded-xl text-slate-400 hover:text-cyan-300 hover:bg-cyan-500/20 transition-all duration-200 cursor-pointer flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="authForm" class="px-6 py-5 space-y-4 bg-slate-950/30" novalidate>
+        <div id="loginMsg" class="hidden rounded-xl px-3.5 py-3 text-xs font-medium leading-relaxed" role="alert" aria-live="polite"></div>
+
+        <div id="loginNameField" class="hidden">
+          <label for="loginName" class="block text-xs font-bold text-cyan-300 mb-1.5">Full Name</label>
+          <input id="loginName" name="name" type="text" autocomplete="name" placeholder="Your full name"
+                 class="w-full rounded-xl border border-cyan-500/30 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition" />
+          <p id="loginNameError" class="hidden text-xs text-rose-400 mt-1.5"></p>
+        </div>
+
+        <div>
+          <label for="loginEmail" class="block text-xs font-bold text-cyan-300 mb-1.5">Email Address</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@company.com" required
+                 class="w-full rounded-xl border border-cyan-500/30 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition" />
+          <p id="loginEmailError" class="hidden text-xs text-rose-400 mt-1.5"></p>
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold text-cyan-300 mb-1.5">Password</label>
+          <div class="relative">
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" required
+                   class="w-full rounded-xl border border-cyan-500/30 bg-slate-950 pl-3.5 pr-11 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition" />
+            <button id="togglePasswordBtn" type="button" aria-label="Show password" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-400 hover:text-cyan-300 cursor-pointer">
+              <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.4 17.4 0 0 1-3.1 4.1M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7c1.4 0 2.7-.3 3.9-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <p id="loginPasswordError" class="hidden text-xs text-rose-400 mt-1.5"></p>
+        </div>
+
+        <button id="loginSubmit" type="submit" class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm py-3.5 shadow-neon transition-all duration-200 cursor-pointer flex items-center justify-center gap-2">
+          <svg id="loginSpinner" class="hidden spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>
+          <span id="loginSubmitLabel">Sign In</span>
+        </button>
+
+        <p class="text-xs text-center text-slate-400">
+          <span id="loginToggleText">Don't have an account?</span>
+          <button id="loginToggleBtn" type="button" class="text-cyan-400 font-bold hover:underline cursor-pointer">Create one</button>
+        </p>
+      </form>
+
+      <div class="px-6 py-3.5 bg-slate-950/80 border-t border-cyan-500/20 text-[11px] leading-relaxed text-slate-400 flex items-start gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="shrink-0 mt-0.5 text-cyan-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3Z"/></svg>
+        <span>Accounts require admin approval. Sessions are securely persisted on this device.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col items-end gap-2 pointer-events-none" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+/* ==========================================================================
+   LeadPulse Harvester Pro — Aura Farming & Neon/Argon Design System
+   Inspired by Watermelon UI, Motion Primitives, and Haikei SVG Gradients
+   ========================================================================== */
+
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #07090e;
+  color: #f1f5f9;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: 
+    radial-gradient(circle at 10% 10%, rgba(6, 182, 212, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(147, 51, 234, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.12) 0%, transparent 60%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Haikei Mesh & Aura Glass */
+.aura-glass {
+  background: rgba(11, 15, 25, 0.82);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(6, 182, 212, 0.22);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 25px rgba(6, 182, 212, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aura-glass:hover {
+  border-color: rgba(6, 182, 212, 0.45);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), 0 0 35px rgba(6, 182, 212, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.neon-glow-card {
+  position: relative;
+}
+
+.neon-glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, rgba(6,182,212,0.5), rgba(147,51,234,0.5), rgba(37,99,235,0.5));
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.4;
+  filter: blur(8px);
+  transition: opacity 0.3s ease;
+}
+
+.neon-glow-card:hover::before {
+  opacity: 0.8;
+}
+
+/* Neon Text & Accents */
+.text-neon-cyan {
+  color: #22d3ee;
+  text-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+}
+
+.text-neon-purple {
+  color: #c084fc;
+  text-shadow: 0 0 20px rgba(192, 132, 252, 0.5);
+}
+
+.text-neon-blue {
+  color: #60a5fa;
+  text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07090e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(6, 182, 212, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(6, 182, 212, 0.6);
+}
+
+/* Motion Primitives Spring & Fade Animations */
+@keyframes springIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-spring-in {
+  animation: springIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulseNeonGlow {
+  0%, 100% {
+    opacity: 0.85;
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 45px rgba(6, 182, 212, 0.7), 0 0 15px rgba(147, 51, 234, 0.5);
+  }
+}
+
+.animate-neon-pulse {
+  animation: pulseNeonGlow 3s infinite ease-in-out;
+}
+
+/* Lead Row Cards */
+.lead-row {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lead-row:hover {
+  background-color: rgba(15, 23, 42, 0.85);
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 15px rgba(6, 182, 212, 0.08);
+}
+
+/* Toast Notifications */
+.toast {
+  pointer-events: auto;
+  min-width: 310px;
+  max-width: 440px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7), 0 0 20px rgba(6, 182, 212, 0.2);
+  animation: springIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  backdrop-filter: blur(20px);
+}
+
+.toast-success {
+  background: rgba(6, 78, 59, 0.92);
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.toast-error {
+  background: rgba(127, 29, 29, 0.92);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.toast-info {
+  background: rgba(15, 23, 42, 0.95);
+  color: #bae6fd;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+}
+
+/* Live Harvesting Radar & Geo-Scan Animations */
+@keyframes radarSweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes radarPingRing {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.radar-sweep-beam {
+  animation: radarSweep 2.2s linear infinite;
+  transform-origin: center center;
+}
+
+.radar-ping-ring {
+  animation: radarPingRing 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.radar-ping-ring-delayed {
+  animation: radarPingRing 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  animation-delay: 1.2s;
+}
